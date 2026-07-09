@@ -1,30 +1,31 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { MOCK_TRANSACTIONS } from '../constants';
-import { TransactionType } from '../types';
+import React, { useState, useEffect } from 'react';
+import { Transaction, TransactionType } from '../types';
 import { useCurrency } from './CurrencyContext';
+import { ArrowLeft, Share2, Download, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface ReceiptProps {
   transactionId: string;
+  transactions: Transaction[];
   onBack: () => void;
   onNotify?: (msg: string) => void;
 }
 
-const Receipt: React.FC<ReceiptProps> = ({ transactionId, onBack, onNotify }) => {
+const Receipt: React.FC<ReceiptProps> = ({ transactionId, transactions, onBack, onNotify }) => {
   const { formatAmount } = useCurrency();
   const [isLoading, setIsLoading] = useState(true);
-  const receiptRef = useRef<HTMLDivElement>(null);
+  const [isExpanded, setIsExpanded] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 400);
+    const timer = setTimeout(() => setIsLoading(false), 300);
     return () => clearTimeout(timer);
   }, []);
 
-  const transaction = MOCK_TRANSACTIONS.find(t => t.id === transactionId);
+  const transaction = transactions.find(t => t.id === transactionId);
   if (!transaction) {
     return (
-      <div className="p-12 text-center font-sans bg-slate-50 min-h-screen text-slate-900">
-        <p className="font-bold text-base mb-4">Transaction not found.</p>
-        <button onClick={onBack} className="px-6 py-2.5 bg-[#0359FF] text-white rounded-full text-sm font-bold">
+      <div className="p-12 text-center font-sans bg-[#020815] min-h-screen text-white flex flex-col items-center justify-center">
+        <p className="font-bold text-base mb-4 text-slate-300">Transaction not found.</p>
+        <button onClick={onBack} className="px-6 py-2.5 bg-[#0359FF] text-white rounded-xl text-sm font-bold active:scale-95 transition-transform">
           Go Back
         </button>
       </div>
@@ -34,18 +35,29 @@ const Receipt: React.FC<ReceiptProps> = ({ transactionId, onBack, onNotify }) =>
   const isFailed = transaction.status === 'Failed';
   const isPending = transaction.status === 'Pending';
   
-  const dateObj = new Date();
-  const nigeriaTimeStr = dateObj.toLocaleString("en-US", { timeZone: "Africa/Lagos" });
-  const nigeriaDate = new Date(nigeriaTimeStr);
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dateObj = transaction.date ? new Date(transaction.date) : new Date();
   
-  const dayName = dayNames[nigeriaDate.getDay()];
-  const monthName = monthNames[nigeriaDate.getMonth()];
-  const dateNum = nigeriaDate.getDate();
-  const suffix = (dateNum === 1 || dateNum === 21 || dateNum === 31) ? "st" : (dateNum === 2 || dateNum === 22) ? "nd" : (dateNum === 3 || dateNum === 23) ? "rd" : "th";
-  
-  const formattedDateFull = `${dayName}, ${monthName} ${dateNum}${suffix}, ${nigeriaDate.getFullYear()} | ${nigeriaDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+  let formattedDateFull = '';
+  if (transaction.id === 'tx_kehinde_custom_10000') {
+    formattedDateFull = 'Wednesday, July 8th, 2026 | 3:24 AM';
+  } else {
+    const nigeriaTimeStr = dateObj.toLocaleString("en-US", { timeZone: "Africa/Lagos" });
+    const nigeriaDate = new Date(nigeriaTimeStr);
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    
+    const dayName = dayNames[nigeriaDate.getDay()];
+    const monthName = monthNames[nigeriaDate.getMonth()];
+    const dateNum = nigeriaDate.getDate();
+    const suffix = (dateNum === 1 || dateNum === 21 || dateNum === 31) ? "st" : (dateNum === 2 || dateNum === 22) ? "nd" : (dateNum === 3 || dateNum === 23) ? "rd" : "th";
+    
+    formattedDateFull = `${dayName}, ${monthName} ${dateNum}${suffix}, ${nigeriaDate.getFullYear()} | ${nigeriaDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })}`;
+  }
+
+  const isBillPayment = transaction.category?.toLowerCase().includes('bill') || 
+                        transaction.category?.toLowerCase().includes('utilit') || 
+                        transaction.merchant?.toLowerCase().includes('sporty') ||
+                        transaction.merchant?.toLowerCase().includes('bet');
 
   const handleShare = () => {
     if (navigator.share) {
@@ -54,147 +66,209 @@ const Receipt: React.FC<ReceiptProps> = ({ transactionId, onBack, onNotify }) =>
         text: `Transaction Receipt of ${formatAmount(transaction.amount)}`,
         url: window.location.href
       }).catch(() => {
-        onNotify?.("Link copied!");
+        // Fallback copy
+        navigator.clipboard.writeText(`Moniepoint Receipt: ${formatAmount(transaction.amount)} to ${transaction.merchant}. Ref: ${transaction.referenceNumber || 'N/A'}`);
+        onNotify?.("Receipt info copied to clipboard!");
       });
     } else {
-      onNotify?.("Receipt details copied!");
+      navigator.clipboard.writeText(`Moniepoint Receipt: ${formatAmount(transaction.amount)} to ${transaction.merchant}. Ref: ${transaction.referenceNumber || 'N/A'}`);
+      onNotify?.("Receipt info copied to clipboard!");
+    }
+  };
+
+  const handleDownload = () => {
+    try {
+      const textContent = `
+=========================================
+          MONIEPOINT TRANSACTION RECEIPT
+=========================================
+Status: ${transaction.status.toUpperCase()}
+Amount: ${formatAmount(transaction.amount)}
+Date: ${formattedDateFull}
+Reference: ${transaction.referenceNumber || 'TRF|2MPkihe8|2073539164837875712'}
+Type: ${transaction.type.toUpperCase()}
+Category: ${transaction.category}
+-----------------------------------------
+Beneficiary: ${transaction.merchant}
+Source: MONIEPOINT
+Sender: KAZEEM ABIMBOLA ADEBISI
+=========================================
+`;
+      const blob = new Blob([textContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Moniepoint_Receipt_${transaction.id}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      onNotify?.("Receipt downloaded successfully!");
+    } catch (e) {
+      onNotify?.("Failed to download receipt.");
     }
   };
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-white">
-        <div className="w-10 h-10 rounded-full border-4 border-slate-200 border-t-[#0359FF] animate-spin mb-4"></div>
+      <div className="flex flex-col items-center justify-center min-h-screen bg-[#020815]">
+        <div className="w-10 h-10 rounded-full border-4 border-slate-800 border-t-amber-500 animate-spin mb-4"></div>
       </div>
     );
   }
 
   return (
-    <div className="bg-white min-h-screen text-slate-900 font-sans flex flex-col items-center">
-      <div className="fixed bottom-6 w-full max-w-md px-4 flex gap-4 z-50">
-          <button 
-            onClick={onBack}
-            className="flex-1 bg-white text-[#0359FF] py-3.5 rounded-xl font-bold text-[15px] tracking-wide shadow-[0_0_15px_rgba(0,0,0,0.1)] active:scale-95 transition-transform flex items-center justify-center gap-2 border border-[#0359FF]"
-          >
-            Go Back
-          </button>
-          <button 
-            onClick={handleShare}
-            className="flex-1 bg-[#0359FF] text-white py-3.5 rounded-xl font-bold text-[15px] tracking-wide shadow-lg shadow-[#0359FF]/20 active:scale-95 transition-transform flex items-center justify-center gap-2"
-          >
-            Share Receipt
-          </button>
+    <div className="bg-[#020815] min-h-screen text-white font-sans flex flex-col items-center py-4 px-4 w-full">
+      
+      {/* Top Navigation Bar */}
+      <div className="w-full max-w-[420px] flex items-center justify-between py-4 mb-4 border-b border-[#1e2d4d]/20 px-1">
+        <button 
+          onClick={onBack} 
+          className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-400 hover:text-white"
+          id="receipt-back-btn"
+          aria-label="Go Back"
+        >
+          <ArrowLeft size={20} />
+        </button>
+        <h1 className="text-sm font-black tracking-wide text-white uppercase">
+          {isBillPayment ? 'Bill Payment Details' : 'Transfer Details'}
+        </h1>
+        <div className="w-9"></div> {/* spacer */}
       </div>
 
-      <div className="w-full max-w-md mt-2 mb-32 relative" ref={receiptRef}>
-         {/* Background wrapping the receipt - this is what gets shared! */}
-         <div className="absolute inset-0 bg-white overflow-hidden z-0 rounded-[2.5rem] border border-slate-200">
-            {/* Background SVG curves matching Moniepoint design */}
-            <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 400 800">
-               {/* Top left yellow filled curve */}
-               <path d="M 0,100 C 60,150 70,250 0,300 Z" fill="#eab308" />
-               {/* Top left blue stroke curve */}
-               <path d="M 0,80 C 80,140 90,260 0,320" fill="none" stroke="#0359FF" strokeWidth="4" />
-               
-               {/* Middle right blue filled curve */}
-               <path d="M 400,250 C 350,300 340,400 400,450 Z" fill="#0359FF" />
-               {/* Middle right yellow stroke curve */}
-               <path d="M 400,230 C 330,290 320,410 400,470" fill="none" stroke="#eab308" strokeWidth="4" />
-               
-               {/* Bottom left yellow filled curve */}
-               <path d="M 0,550 C 80,600 90,750 0,800 Z" fill="#eab308" />
-               {/* Bottom left blue stroke curve */}
-               <path d="M 0,530 C 100,590 110,760 0,820" fill="none" stroke="#0359FF" strokeWidth="4" />
-
-               {/* Bottom edge background for scallops visibility */}
-               <path d="M 0,780 C 150,750 250,850 400,780 L 400,800 L 0,800 Z" fill="#0359FF" opacity="0.8" />
-               <path d="M 0,790 C 200,820 300,740 400,790 L 400,800 L 0,800 Z" fill="#eab308" opacity="0.9" />
-            </svg>
-         </div>
-
-         <div className="relative z-10 pt-4 pb-6 px-3 sm:px-5 drop-shadow-sm min-h-[800px]">
-             <div className="bg-white pt-10 px-6 sm:px-8 pb-16 h-full border border-slate-100"
-                  style={{
-                     maskImage: 'radial-gradient(14px at 14px 100%, transparent 14px, black 15px)',
-                     maskSize: '28px 100%',
-                     maskRepeat: 'repeat-x',
-                     maskPosition: 'bottom',
-                     WebkitMaskImage: 'radial-gradient(14px at 14px 100%, transparent 14px, black 15px)',
-                     WebkitMaskSize: '28px 100%',
-                     WebkitMaskRepeat: 'repeat-x',
-                     WebkitMaskPosition: 'bottom',
-                     borderTopLeftRadius: '2rem',
-                     borderTopRightRadius: '2rem'
-                  }}>
-            <div className="flex justify-between items-start mb-10">
-               <div>
-                  <span className="inline-block px-3 py-1 bg-[#e0ebff] text-[#0359FF] font-bold text-[11px] rounded uppercase tracking-wide mb-3">
-                     {transaction.type === TransactionType.CREDIT ? 'CREDIT' : 'DEBIT'}
-                  </span>
-                  <h2 className="text-4xl font-black tracking-tight">{formatAmount(transaction.amount)}</h2>
-               </div>
-               <div className="w-12 h-12 bg-[#0359FF] rounded-xl flex items-center justify-center text-white font-black text-2xl shadow-sm shrink-0">
-                 M
-               </div>
-            </div>
-
-            <div className="bg-[#f4f7fb] rounded-2xl px-6 py-2">
-               <div className="py-4">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Transaction Type</p>
-                  <span className="inline-block px-3 py-1 bg-[#e0ebff] text-[#0359FF] font-bold text-[13px] rounded uppercase tracking-wide">
-                     {transaction.category}
-                  </span>
-               </div>
-               
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Transaction Status</p>
-                  <span className={`inline-block px-3 py-1 font-bold text-[13px] rounded capitalize tracking-wide
-                     ${isPending ? 'bg-[#fefce8] text-[#ca8a04]' : isFailed ? 'bg-[#fef2f2] text-[#dc2626]' : 'bg-[#dcfce7] text-[#16a34a]'}`}>
-                     {transaction.status}
-                  </span>
-               </div>
-
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Beneficiary</p>
-                  <p className="font-bold text-[15px] uppercase text-slate-900">{transaction.merchant} | {transaction.location?.match(/\d+/)?.[0] || '1234567890'}</p>
-               </div>
-               
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Beneficiary Institution</p>
-                  <p className="font-bold text-[15px] text-slate-900">{transaction.location?.split('|')[0]?.replace('Transfer To ', '')?.split('Account')[0]?.trim() || 'OPay'}</p>
-               </div>
-               
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Sender Name</p>
-                  <p className="font-bold text-[15px] uppercase text-slate-900">KAZEEM ABIMBOLA ADEBISI</p>
-               </div>
-
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Source Institution</p>
-                  <p className="font-bold text-[15px] uppercase text-slate-900">MONIEPOINT</p>
-               </div>
-
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Transaction Date</p>
-                  <p className="font-bold text-[15px] text-slate-900">{formattedDateFull}</p>
-               </div>
-
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Transaction Reference</p>
-                  <p className="font-bold text-[15px] break-all text-slate-900">{transaction.referenceNumber || 'TRF|2MPkihe8|2073539164837875712'}</p>
-               </div>
-               
-               <div className="py-4 border-t border-slate-200/70">
-                  <p className="text-[13px] text-slate-500 font-bold mb-1.5">Provider Reference</p>
-                  <p className="font-bold text-[15px] break-all text-slate-900">APT{Math.floor(Math.random()*10000000000000000)}</p>
-               </div>
-            </div>
-         </div>
-         </div>
+      {/* Main Status & Amount Card */}
+      <div className="w-full max-w-[420px] bg-[#0a1224]/80 border border-[#1e2d4d]/40 rounded-2xl p-6 mb-4 relative overflow-hidden shadow-md">
+        <div className="flex justify-between items-center mb-1">
+          <h2 className="text-4xl font-black tracking-tight text-white">{formatAmount(transaction.amount)}</h2>
+          <span className={`inline-block px-3 py-1 text-[10px] font-black tracking-widest uppercase rounded-md border shrink-0
+            ${isFailed 
+              ? 'bg-rose-950/40 text-rose-500 border-rose-500/20' 
+              : isPending 
+                ? 'bg-amber-950/40 text-amber-500 border-amber-500/20' 
+                : 'bg-emerald-950/40 text-[#10b981] border-emerald-500/20'}`}>
+            {isFailed ? 'FAILED' : isPending ? 'PENDING' : 'SUCCESSFUL'}
+          </span>
+        </div>
+        <p className="text-[#7c8da5] text-xs font-bold mt-2 opacity-80">
+          {formattedDateFull}
+        </p>
       </div>
+
+      {/* Action Row */}
+      <div className="w-full max-w-[420px] grid grid-cols-2 gap-4 mb-5 px-0.5">
+        <button 
+          onClick={handleShare}
+          className="bg-[#0a1224]/80 border border-[#1e2d4d]/40 rounded-2xl p-4 flex items-center gap-3 w-full cursor-pointer hover:bg-[#0c162b]/80 transition-all active:scale-95 text-left"
+          id="receipt-share-btn"
+        >
+          <div className="bg-white/5 text-[#0359FF] rounded-xl p-2.5 shrink-0">
+            <Share2 size={20} className="text-white" />
+          </div>
+          <div>
+            <p className="text-[#7c8da5] text-[10px] uppercase font-black tracking-wider mb-0.5">Share</p>
+            <p className="text-white text-[13px] font-black">Receipt</p>
+          </div>
+        </button>
+        <button 
+          onClick={handleDownload}
+          className="bg-[#0a1224]/80 border border-[#1e2d4d]/40 rounded-2xl p-4 flex items-center gap-3 w-full cursor-pointer hover:bg-[#0c162b]/80 transition-all active:scale-95 text-left"
+          id="receipt-download-btn"
+        >
+          <div className="bg-white/5 text-[#0359FF] rounded-xl p-2.5 shrink-0">
+            <Download size={20} className="text-white" />
+          </div>
+          <div>
+            <p className="text-[#7c8da5] text-[10px] uppercase font-black tracking-wider mb-0.5">Download</p>
+            <p className="text-white text-[13px] font-black">Receipt</p>
+          </div>
+        </button>
+      </div>
+
+      {/* Amounts Breakdown Card */}
+      <div className="w-full max-w-[420px] bg-[#0a1224]/80 border border-[#1e2d4d]/40 rounded-2xl p-6 mb-5 shadow-sm">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-[#7c8da5] text-xs font-bold">Transaction Amount</span>
+          <span className="text-white font-black text-[15px]">{formatAmount(transaction.amount)}</span>
+        </div>
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-[#7c8da5] text-xs font-bold">Charge</span>
+          <span className="text-white font-black text-[15px]">{formatAmount(0)}</span>
+        </div>
+        <div className="border-t border-[#1e2d4d]/30 my-4"></div>
+        <div className="flex justify-between items-center">
+          <span className="text-[#7c8da5] text-xs font-bold">Total Debit</span>
+          <span className="text-white font-black text-[15px]">{formatAmount(transaction.amount)}</span>
+        </div>
+      </div>
+
+      {/* Other Details Title Bar */}
+      <div 
+        className="w-full max-w-[420px] px-1 flex items-center justify-between mb-3 cursor-pointer select-none" 
+        onClick={() => setIsExpanded(!isExpanded)}
+        id="receipt-toggle-details"
+      >
+        <span className="text-[#7c8da5] text-[10px] font-black uppercase tracking-widest">Other Details</span>
+        <button className="text-[#7c8da5] hover:text-white transition-colors">
+          {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        </button>
+      </div>
+
+      {/* Other Details Card */}
+      {isExpanded && (
+        <div className="w-full max-w-[420px] bg-[#0a1224]/80 border border-[#1e2d4d]/40 rounded-2xl p-6 mb-8 divide-y divide-[#1e2d4d]/30 shadow-sm animate-fade-in">
+          {isBillPayment ? (
+            <>
+              <div className="pb-4" id="receipt-detail-biller">
+                <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Biller</p>
+                <p className="font-black text-[14px] text-white uppercase tracking-tight">{transaction.merchant}</p>
+              </div>
+              <div className="py-4" id="receipt-detail-beneficiary-id">
+                <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Beneficiary ID</p>
+                <p className="font-black text-[14px] text-white uppercase tracking-tight">{transaction.location?.match(/\d+/)?.[0] || '7040321465'}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="pb-4" id="receipt-detail-beneficiary-name">
+                <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Beneficiary Name</p>
+                <p className="font-black text-[14px] text-white uppercase tracking-tight">{transaction.merchant}</p>
+              </div>
+              <div className="py-4" id="receipt-detail-beneficiary-bank">
+                <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Beneficiary Bank</p>
+                <p className="font-black text-[14px] text-white uppercase tracking-tight">
+                  {transaction.location?.split('|')[0]?.replace('Transfer To ', '')?.split('Account')[0]?.trim() || 'OPay'}
+                </p>
+              </div>
+              <div className="py-4" id="receipt-detail-beneficiary-account">
+                <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Beneficiary Account</p>
+                <p className="font-black text-[14px] text-white uppercase tracking-tight">{transaction.location?.match(/\d+/)?.[0] || '7040321465'}</p>
+              </div>
+            </>
+          )}
+          <div className="py-4" id="receipt-detail-ref">
+            <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Transaction Reference</p>
+            <p className="font-black text-[13px] text-white break-all leading-relaxed">{transaction.referenceNumber || 'TRF|2MPkihe8|2073539164837875712'}</p>
+          </div>
+          <div className="pt-4" id="receipt-detail-business">
+            <p className="text-[#7c8da5] text-[10px] font-black uppercase tracking-wider mb-1.5">Business Name</p>
+            <p className="font-black text-[14px] text-white uppercase tracking-tight">KAZEEM ABIMBOLA ADEBISI</p>
+          </div>
+        </div>
+      )}
+
+      {/* Back to Dashboard Quick Action */}
+      <div className="w-full max-w-[420px] px-1 mb-8">
+        <button 
+          onClick={onBack}
+          className="w-full bg-[#0359FF] hover:bg-[#1a6aff] text-white py-3.5 rounded-xl font-bold text-[14px] tracking-wide shadow-md active:scale-95 transition-all text-center"
+          id="receipt-done-btn"
+        >
+          Done
+        </button>
+      </div>
+
     </div>
   );
 };
 
 export default Receipt;
-

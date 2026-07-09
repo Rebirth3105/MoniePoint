@@ -288,6 +288,39 @@ const Tools: React.FC<ToolsProps> = ({ user, onTransaction, onNotify }) => {
           </p>
         </div>
 
+        {/* 5. Value Added Services */}
+        <div className="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-slate-100 dark:border-slate-700 p-8 lg:col-span-2">
+          <div className="flex items-center gap-4 mb-8">
+            <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 21 1.9-1.9a1 1 0 0 0 0-1.4l-1.4-1.4a1 1 0 0 0-1.4 0L1.1 17.3"/><path d="M16.9 3.4c.1-.1.2-.1.3 0l4.9 4.9c.1.1.1.2 0 .3l-4.9 4.9c-.1.1-.2.1-.3 0l-4.9-4.9c-.1-.1-.1-.2 0-.3l4.9-4.9Z"/><path d="M5 8.5 3.9 9.6a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0L7.8 11.3"/><path d="m21 21-1.9-1.9a1 1 0 0 1 0-1.4l1.4-1.4a1 1 0 0 1 1.4 0l1 1"/><path d="m11 11-1.4-1.4a1 1 0 0 0-1.4 0l-1.4 1.4a1 1 0 0 0 0 1.4l1.4 1.4a1 1 0 0 0 1.4 0L11 11Z"/></svg>
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-slate-900 dark:text-white">Bank Services</h3>
+              <p className="text-xs text-slate-500 font-bold">Bill payments and lifestyle integrations</p>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+             {[
+               { name: 'Airtime', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>, color: 'text-blue-600 bg-blue-50 dark:bg-blue-900/20' },
+               { name: 'Data', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/><path d="M2 12h20"/><path d="m5 7-3 5 3 5"/><path d="m19 7 3 5-3 5"/></svg>, color: 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20' },
+               { name: 'Cable TV', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="7" width="20" height="13" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>, color: 'text-purple-600 bg-purple-50 dark:bg-purple-900/20' },
+               { name: 'Electricity', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>, color: 'text-amber-600 bg-amber-50 dark:bg-amber-900/20' },
+               { name: 'Internet', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.58 16.11a7 7 0 0 1 6.84 0"/><circle cx="12" cy="20" r="1"/></svg>, color: 'text-rose-600 bg-rose-50 dark:bg-rose-900/20' },
+               { name: 'Toll', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><path d="M12 18v-2"/></svg>, color: 'text-cyan-600 bg-cyan-50 dark:bg-cyan-900/20' },
+               { name: 'Betting', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><path d="M6 12h12"/><path d="M12 6v12"/></svg>, color: 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/20' },
+               { name: 'Gift Card', icon: <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8V4"/><path d="m16 4-4 4-4-4"/></svg>, color: 'text-pink-600 bg-pink-50 dark:bg-pink-900/20' },
+             ].map((service, idx) => (
+               <button key={idx} onClick={() => onNotify(`${service.name} service is currently being integrated.`)} className="flex flex-col items-center justify-center p-6 rounded-3xl border border-slate-100 dark:border-slate-700 hover:border-brand-500 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all group">
+                 <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${service.color} group-hover:scale-110 transition-transform`}>
+                   {service.icon}
+                 </div>
+                 <span className="text-sm font-black text-slate-900 dark:text-white">{service.name}</span>
+               </button>
+             ))}
+          </div>
+        </div>
+
       </div>
     </div>
   );

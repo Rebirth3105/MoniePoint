@@ -19,7 +19,7 @@ import { CURRENT_USER, MOCK_TRANSACTIONS } from './constants';
 const App: React.FC = () => {
   const [viewState, setViewState] = useState<ViewState>({ 
     view: 'RECEIPT', 
-    transactionId: 'tx_aziz_new_10000' 
+    transactionId: 'tx_kehinde_custom_10000' 
   } as any);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
@@ -216,8 +216,8 @@ const App: React.FC = () => {
         toggleTheme={toggleTheme}
       />
 
-      <main className="flex-1 lg:ml-64 p-4 sm:p-6 lg:p-8 pt-20 sm:pt-24 lg:pt-8 min-h-screen">
-        <div className="max-w-7xl mx-auto h-full">
+      <main className="flex-1 lg:ml-64 p-3 sm:p-5 lg:p-6 pt-20 sm:pt-24 lg:pt-8 min-h-screen">
+        <div className="max-w-4xl mx-auto h-full w-full space-y-4">
           {viewState.view === 'DASHBOARD' && (
             <Dashboard 
               user={user}
@@ -227,6 +227,7 @@ const App: React.FC = () => {
               onPayChargesRedirect={() => setViewState({ view: 'PAYMENT_REQUIRED' })}
               onUpdateNote={updateTransactionNote}
               onNavigateReceipt={navigateToReceipt} 
+              onNavigateTransfers={() => setViewState({ view: 'TRANSFERS' })}
               onViewAll={() => setViewState({ view: 'RECEIPTS_INDEX' })} 
               isDarkMode={isDarkMode} 
             />
@@ -234,6 +235,7 @@ const App: React.FC = () => {
           {viewState.view === 'RECEIPT' && (
             <Receipt 
               transactionId={(viewState as any).transactionId} 
+              transactions={transactions}
               onBack={() => setViewState({ view: 'DASHBOARD' })} 
               onNotify={showNotification}
             />
@@ -247,7 +249,13 @@ const App: React.FC = () => {
               onNotify={showNotification}
             />
           )}
-          {viewState.view === 'TRANSFERS' && <Transfers user={user} onTransaction={handleTransaction} />}
+          {viewState.view === 'TRANSFERS' && (
+            <Transfers 
+              user={user} 
+              onTransaction={handleTransaction} 
+              onViewReceipt={(txId) => setViewState({ view: 'RECEIPT', transactionId: txId })} 
+            />
+          )}
           {viewState.view === 'CARDS' && <Cards onNotify={showNotification} />}
           {viewState.view === 'TOOLS' && <Tools user={user} onTransaction={handleTransaction} onNotify={showNotification} />}
           {viewState.view === 'STATEMENTS' && <Statements onNotify={showNotification} />}

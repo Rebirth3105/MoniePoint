@@ -23,7 +23,7 @@ export interface Transaction {
   amount: number;
   type: TransactionType;
   category: TransactionCategory;
-  status: 'Pending' | 'Completed' | 'Failed';
+  status: 'Pending' | 'Completed' | 'Failed' | 'Successful';
   location?: string;
   cardLast4?: string;
   reviewed?: boolean;
@@ -39,8 +39,9 @@ export interface User {
   balance: number;
   monthlyIncome: number;
   monthlyExpense: number;
-  accountStatus: 'Active' | 'On Hold';
+  accountStatus: 'Active' | 'On Hold' | 'Restricted';
   dueCharges: number;
+  verificationNote?: string;
 }
 
 export type ViewType = 

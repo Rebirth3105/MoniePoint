@@ -14,6 +14,7 @@ interface DashboardProps {
   onPayChargesRedirect: () => void;
   onUpdateNote: (id: string, note: string) => void;
   onNavigateReceipt: (id: string) => void;
+  onNavigateTransfers: () => void;
   onViewAll?: () => void;
   isDarkMode?: boolean;
 }
@@ -46,6 +47,7 @@ const Dashboard: React.FC<DashboardProps> = ({
   onPayChargesRedirect, 
   onUpdateNote,
   onNavigateReceipt, 
+  onNavigateTransfers,
   onViewAll, 
   isDarkMode 
 }) => {
@@ -74,9 +76,9 @@ const Dashboard: React.FC<DashboardProps> = ({
     setShowAuth(true);
   };
 
-  const isOnHold = user.accountStatus === 'On Hold';
-  const isRestricted = user.accountStatus === 'Restricted';
-  const isAccountLimited = isOnHold || isRestricted;
+  const isOnHold = false;
+  const isRestricted = false;
+  const isAccountLimited = false;
 
   const handleCloseModal = () => {
     setActiveModal(null);
@@ -151,84 +153,62 @@ const Dashboard: React.FC<DashboardProps> = ({
   if (isLoadingData) return <DashboardSkeleton />;
 
   return (
-    <div className="space-y-8 animate-fade-in relative pb-10">
+    <div className="space-y-6 animate-fade-in relative pb-10">
       
-      {/* Account Hold Banner */}
-      {isAccountLimited && (
-        <div className="bg-white dark:bg-red-900/10 border-l-4 border-red-600 rounded-r-lg p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="text-red-600 dark:text-red-400 mt-1">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Account Restricted</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                 {isRestricted 
-                    ? "A Post No Debit (PND) restriction has been placed on this account. Pending transactions are on hold until verification is completed." 
-                    : <>Outstanding charges of <span className="font-bold text-slate-900 dark:text-white">{formatAmount(user.dueCharges)}</span> are pending. Features limited.</>}
-              </p>
-            </div>
-          </div>
-          <button 
-            onClick={onPayChargesRedirect}
-            className="px-6 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-lg shadow-sm whitespace-nowrap transition-colors"
-          >
-            {isRestricted ? "Provide KYC Docs" : "Resolve Now"}
-          </button>
-        </div>
-      )}
+      {/* Account Hold Banner Removed */}
+
 
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h2>
-          <p className="text-base text-slate-500 dark:text-slate-400 mt-1 font-medium">Welcome back, {user.name}.</p>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h2>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 font-medium">Welcome back, {user.name}.</p>
         </div>
-        <div className="flex gap-3">
-           <button onClick={() => setActiveModal('ADD_MONEY')} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm">
+        <div className="flex gap-2.5">
+           <button onClick={() => setActiveModal('ADD_MONEY')} className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 px-4 py-2 rounded-lg text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-sm">
              Deposit
            </button>
            <button 
-             onClick={() => setActiveModal('TRANSFER')} 
+             onClick={onNavigateTransfers} 
              disabled={isAccountLimited}
-             className={`px-5 py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors ${
+             className={`px-4 py-2 rounded-lg text-xs font-bold shadow-sm transition-colors ${
                isAccountLimited 
                  ? 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed' 
                  : 'bg-brand-600 text-white hover:bg-brand-700'
              }`}
            >
-             Transfer Funds
+             Transfer Money
            </button>
         </div>
       </div>
 
       {/* Account Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         
         {/* Super Checking - Primary */}
-        <div className={`rounded-xl p-7 text-white shadow-md relative overflow-hidden flex flex-col justify-between h-64 transition-all hover:shadow-lg ${isAccountLimited ? 'bg-slate-700' : 'bg-brand-800'}`}>
-          <div className="absolute top-0 right-0 p-24 bg-white/5 rounded-full transform translate-x-8 -translate-y-8 blur-2xl"></div>
+        <div className="rounded-xl p-6 text-white shadow-md relative overflow-hidden flex flex-col justify-between h-56 transition-all hover:shadow-lg bg-brand-800">
+          <div className="absolute top-0 right-0 p-20 bg-white/5 rounded-full transform translate-x-8 -translate-y-8 blur-2xl"></div>
           <div>
-            <div className="flex justify-between items-start mb-6">
-              <span className="text-brand-100 text-sm font-bold uppercase tracking-wider">Super Checking</span>
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <div className="flex justify-between items-start mb-4">
+              <span className="text-brand-100 text-xs font-bold uppercase tracking-wider">Personal Current Account</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
             </div>
-            <h3 className="text-4xl sm:text-5xl font-bold tracking-tight text-white">{formatAmount(user.balance)}</h3>
-            <p className="text-brand-200 text-sm mt-2 font-medium">Available Balance</p>
+            <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{formatAmount(user.balance)}</h3>
+            <p className="text-brand-200 text-xs mt-1 font-medium">Available Balance</p>
           </div>
-          <div className="flex justify-between items-end border-t border-white/10 pt-5 mt-2">
+          <div className="flex justify-between items-end border-t border-white/10 pt-4 mt-2">
              <div className="flex items-center gap-3">
                <div>
-                  <p className="text-brand-200 text-xs uppercase tracking-wider mb-1 font-bold">Account Number</p>
-                  <p className="font-mono text-base tracking-wide text-white">
+                  <p className="text-brand-200 text-[10px] uppercase tracking-wider mb-0.5 font-bold">Account Number</p>
+                  <p className="font-mono text-sm tracking-wide text-white">
                     {revealedAccount ? user.accountNumber : `•••• ${user.accountNumber.slice(-4)}`}
                   </p>
                </div>
-               <button onClick={handleRevealRequest} className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-white/70 hover:text-white" title={revealedAccount ? "Hide Details" : "Reveal Details"}>
+               <button onClick={handleRevealRequest} className="p-1.5 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-white/70 hover:text-white" title={revealedAccount ? "Hide Details" : "Reveal Details"}>
                  {revealedAccount ? (
-                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
+                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>
                  ) : (
-                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                  )}
                </button>
              </div>
@@ -236,73 +216,73 @@ const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Traditional Savings */}
-        <div className="bg-white dark:bg-slate-900 p-7 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between h-64 hover:border-brand-300 transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between h-52 hover:border-brand-300 transition-colors">
            <div>
-             <div className="flex justify-between items-start mb-6">
-                <span className="text-slate-500 text-sm font-bold uppercase tracking-wider">Traditional Savings</span>
-                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-emerald-600 dark:text-emerald-400"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+             <div className="flex justify-between items-start mb-3">
+                <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">M-Save (Savings)</span>
+                <div className="p-1.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-emerald-600 dark:text-emerald-400"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                 </div>
              </div>
-             <h3 className="text-3xl font-bold text-slate-900 dark:text-white">{formatAmount(852895.00)}</h3>
-             <p className="text-emerald-600 dark:text-emerald-400 text-sm mt-2 font-bold flex items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>
+             <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{formatAmount(852895.00)}</h3>
+             <p className="text-emerald-600 dark:text-emerald-400 text-xs mt-1 font-bold flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="18 15 12 9 6 15"/></svg>
                 3.4% APY
              </p>
            </div>
-           <div className="flex justify-between items-end border-t border-slate-100 dark:border-slate-800 pt-5">
+           <div className="flex justify-between items-end border-t border-slate-100 dark:border-slate-800 pt-4">
               <div>
-                 <p className="text-slate-400 text-xs uppercase tracking-wider mb-1 font-bold">Account Number</p>
-                 <p className="font-mono text-base tracking-wide text-slate-700 dark:text-slate-300">•••• 6729</p>
+                 <p className="text-slate-400 text-[10px] uppercase tracking-wider mb-0.5 font-bold">Account Number</p>
+                 <p className="font-mono text-sm tracking-wide text-slate-700 dark:text-slate-300">•••• 6729</p>
               </div>
            </div>
         </div>
 
         {/* Savings */}
-        <div className="bg-white dark:bg-slate-900 p-7 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between h-64 hover:border-brand-300 transition-colors">
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col justify-between h-52 hover:border-brand-300 transition-colors">
            <div>
-             <div className="flex justify-between items-start mb-6">
-                <span className="text-slate-500 text-sm font-bold uppercase tracking-wider">Savings</span>
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 dark:text-blue-400"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+             <div className="flex justify-between items-start mb-3">
+                <span className="text-slate-500 text-xs font-bold uppercase tracking-wider">Business Current</span>
+                <div className="p-1.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-600 dark:text-blue-400"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
                 </div>
              </div>
-             <h3 className="text-3xl font-bold text-slate-900 dark:text-white">{formatAmount(619730.00)}</h3>
-             <p className="text-slate-500 dark:text-slate-400 text-sm mt-2 font-medium">Goal: Retirement</p>
+             <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{formatAmount(619730.00)}</h3>
+             <p className="text-slate-500 dark:text-slate-400 text-[11px] mt-1 font-medium">Goal: Retirement</p>
            </div>
-           <div className="flex justify-between items-end border-t border-slate-100 dark:border-slate-800 pt-5">
+           <div className="flex justify-between items-end border-t border-slate-100 dark:border-slate-800 pt-4">
               <div>
-                 <p className="text-slate-400 text-xs uppercase tracking-wider mb-1 font-bold">Account Number</p>
-                 <p className="font-mono text-base tracking-wide text-slate-700 dark:text-slate-300">•••• 8834</p>
+                 <p className="text-slate-400 text-[10px] uppercase tracking-wider mb-0.5 font-bold">Account Number</p>
+                 <p className="font-mono text-sm tracking-wide text-slate-700 dark:text-slate-300">•••• 8834</p>
               </div>
            </div>
         </div>
       </div>
 
       {/* Main Content Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         {/* Recent Transactions */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col min-h-[500px]">
-          <div className="p-5 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between gap-4 items-center bg-slate-50/50 dark:bg-slate-800/30 rounded-t-xl">
-             <h3 className="font-bold text-slate-900 dark:text-white text-lg">Recent Activity</h3>
+        <div className="lg:col-span-2 bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex flex-col min-h-[400px]">
+          <div className="p-4 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between gap-3 items-center bg-slate-50/50 dark:bg-slate-800/30 rounded-t-xl">
+             <h3 className="font-bold text-slate-900 dark:text-white text-base">Recent Activity</h3>
              <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative flex-1 sm:flex-none">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                   </div>
                   <input 
                     type="text" 
-                    placeholder="Search transactions..." 
+                    placeholder="Search..." 
                     value={searchQuery} 
                     onChange={(e) => setSearchQuery(e.target.value)} 
-                    className="pl-9 pr-3 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-medium outline-none w-full sm:w-64 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-sm transition-all text-slate-900 dark:text-white" 
+                    className="pl-8 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-[11px] font-medium outline-none w-full sm:w-48 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-sm transition-all text-slate-900 dark:text-white" 
                   />
                 </div>
                 <select 
                   value={filterCategory} 
                   onChange={(e) => setFilterCategory(e.target.value)} 
-                  className="px-3 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-xs font-bold outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-sm text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
+                  className="px-2 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg text-[11px] font-bold outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 shadow-sm text-slate-700 dark:text-slate-300 transition-all cursor-pointer"
                 >
                    <option value="All">All Categories</option>
                    {Object.values(TransactionCategory).map(c => <option key={c} value={c}>{c}</option>)}
@@ -349,6 +329,33 @@ const Dashboard: React.FC<DashboardProps> = ({
                 </div>
                 <p className="text-xs text-slate-500 mt-2 text-right font-medium">{formatAmount(700.00)} remaining of {formatAmount(2000.00)}</p>
              </div>
+          </div>
+
+          {/* Quick Transfer Column Card */}
+          <div className="bg-gradient-to-br from-brand-900 to-slate-950 rounded-2xl p-6 text-white relative overflow-hidden shadow-lg shadow-brand-500/10 border border-brand-800/40 flex flex-col justify-between h-56 transition-all hover:scale-[1.01]">
+             <div className="absolute top-0 right-0 p-16 bg-white/5 rounded-full transform translate-x-8 -translate-y-8 blur-xl pointer-events-none"></div>
+             <div>
+               <div className="flex justify-between items-start mb-4">
+                 <span className="text-brand-300 text-xs font-black uppercase tracking-widest bg-brand-800/60 px-2.5 py-1 rounded-md">Fast Channel</span>
+                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="text-brand-400"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+               </div>
+               <h4 className="text-lg font-black text-white">Transfer Money</h4>
+               <p className="text-slate-300 text-xs mt-2 font-medium leading-relaxed">
+                 Send funds instantly with real-time Nigerian account verification and bank identification.
+               </p>
+             </div>
+             <button 
+               onClick={onNavigateTransfers}
+               disabled={isAccountLimited}
+               className={`w-full py-3.5 rounded-xl font-black text-xs flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${
+                 isAccountLimited
+                   ? "bg-slate-800/50 text-slate-500 cursor-not-allowed"
+                   : "bg-brand-600 hover:bg-brand-500 text-white shadow-md shadow-brand-500/20"
+               }`}
+             >
+               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="9 18 15 12 9 6"/></svg>
+               Send Money Now
+             </button>
           </div>
         </div>
       </div>
