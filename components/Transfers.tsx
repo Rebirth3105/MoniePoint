@@ -32,8 +32,8 @@ export const Transfers: React.FC<TransfersProps> = ({ onTransaction, onViewRecei
   const [showSuccess, setShowSuccess] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
 
-  const isOnHold = false;
-  const isRestricted = false;
+  const isOnHold = user.accountStatus === 'On Hold';
+  const isRestricted = user.accountStatus === 'Restricted';
 
   // Instant verification when account number is 10 digits and bank is selected
   useEffect(() => {
@@ -170,7 +170,45 @@ export const Transfers: React.FC<TransfersProps> = ({ onTransaction, onViewRecei
     setLastTxId(null);
   };
 
-  // Account restriction blocks removed
+  if (isOnHold) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 animate-fade-in max-w-lg mx-auto">
+        <div className="w-24 h-24 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-[2rem] flex items-center justify-center mb-8 shadow-xl shadow-red-500/20">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Transfers Restricted</h2>
+        <p className="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed mb-8">
+          Your account is currently on hold due to outstanding charges. You must clear the due balance of <span className="text-red-600 dark:text-red-400 font-bold">{formatAmount(user.dueCharges)}</span> on your Dashboard before initiating new transfers.
+        </p>
+      </div>
+    );
+  }
+
+  if (isRestricted) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6 animate-fade-in max-w-lg mx-auto">
+        <div className="w-24 h-24 bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 rounded-[2rem] flex items-center justify-center mb-8 shadow-xl shadow-amber-500/20">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <h2 className="text-3xl font-black text-slate-900 dark:text-white mb-4">Account Verification Required</h2>
+        <p className="text-slate-500 dark:text-slate-400 font-medium text-lg leading-relaxed mb-8 italic">
+          "{user.verificationNote || 'Verification required.'}"
+        </p>
+        <div className="w-full space-y-4">
+          <a href="tel:+2348000000000" className="w-full py-5 bg-amber-600 text-white rounded-[1.5rem] font-black shadow-xl shadow-amber-500/20 flex items-center justify-center gap-3 active:scale-95 transition-transform text-lg">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            Call Support Now
+          </a>
+          <button 
+            onClick={() => window.location.href = '/'}
+            className="w-full py-5 bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 rounded-[1.5rem] font-black transition-colors hover:bg-slate-200 dark:hover:bg-slate-800 text-lg"
+          >
+            Go Back
+          </button>
+        </div>
+      </div>
+    );
+  }
 
 
   if (step === 3 && showSuccess) {

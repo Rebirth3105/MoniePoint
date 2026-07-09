@@ -8,9 +8,9 @@ export const CURRENT_USER: User = {
   balance: 438762.09,
   monthlyIncome: 8200.00,
   monthlyExpense: 3450.20,
-  accountStatus: 'Active',
+  accountStatus: 'Restricted',
   dueCharges: 0,
-  verificationNote: '',
+  verificationNote: 'Please call our verification department to verify your most recent payment of ₦10,000.00. Transfers will remain held until this verification is completed.',
 };
 
 export const MOCK_TRANSACTIONS: Transaction[] = [
